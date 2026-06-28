@@ -1,0 +1,195 @@
+html
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Интернет Дүкен</title>
+    <style>
+        body {
+            font-family: '-apple-system', BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #fafafa;
+            color: #1a1a1a;
+            padding: 10px;
+            margin: 0;
+        }
+        h1 {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            margin: 20px 0;
+            letter-spacing: -0.5px;
+        }
+        h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        .catalog-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 5px;
+            margin-bottom: 40px;
+        }
+        .product-card {
+            background-color: #ffffff;
+            padding: 12px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            width: 48%; /* Экранға екі-екеуден өте әдемі сыяды */
+            box-sizing: border-box;
+            transition: transform 0.2s;
+        }
+        .product-card img {
+            width: 100%;
+            height: 130px;
+            object-fit: contain;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        .product-card h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 5px 0;
+            height: 38px;
+            overflow: hidden;
+            color: #2c3e50;
+        }
+        .price {
+            font-size: 16px;
+            color: #1a1a1a;
+            font-weight: 700;
+            margin: 8px 0;
+        }
+        .btn-add {
+            background-color: #1a1a1a;
+            color: #ffffff;
+            border: none;
+            padding: 10px 12px;
+            border-radius: 20px;
+            width: 100%;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-add:active {
+            background-color: #444444;
+        }
+        /* Себет дизайны */
+        .cart-section {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 24px 24px 0 0;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.08);
+            margin: 30px -10px -10px -10px;
+        }
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #f0f0f0;
+            padding: 12px 0;
+            font-size: 14px;
+        }
+        .total-checkout {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+            text-align: right;
+            margin: 20px 0;
+        }
+        .btn-whatsapp {
+            background-color: #25D366;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Тауарлар каталогы</h1>
+
+    <div class="catalog-container" id="products-grid"></div>
+
+    <div class="cart-section">
+        <h2>🛒 Себет</h2>
+        <div id="cart-list">
+            <p style="color: #999; text-align: center; font-size: 14px; margin: 20px 0;">Себет бос...</p>
+        </div>
+        <div class="total-checkout">Барлығы: <span id="final-price">0</span> тг</div>
+        <button class="btn-whatsapp" onclick="sendToWhatsApp()">WhatsApp арқылы тапсырыс беру</button>
+    </div>
+
+    <script>
+        let defaultProducts = [{ name: "NIVEA Soft", price: 2500, img: "36.jpg" }];
+        let products = JSON.parse(localStorage.getItem('my_products')) || defaultProducts;
+        let cart = {};
+
+        function displayProducts() {
+            let grid = document.getElementById('products-grid');
+            grid.innerHTML = "";
+            products.forEach((product) => {
+                grid.innerHTML += `
+                    <div class="product-card">
+                        <img src="${product.img}" alt="${product.name}">
+                        <h3>${product.name}</h3>
+                        <div class="price">${product.price} тг</div>
+                        <button class="btn-add" onclick="addToCart('${product.name}', ${product.price})">Себетке қосу</button>
+                    </div>`;
+            });
+        }
+
+        function addToCart(name, price) {
+            if (cart[name]) { cart[name].quantity += 1; } 
+            else { cart[name] = { price: price, quantity: 1 }; }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            let cartListHtml = "";
+            let finalPrice = 0;
+            for (let productName in cart) {
+                let item = cart[productName];
+                let itemTotal = item.price * item.quantity;
+                finalPrice += itemTotal;
+                cartListHtml += `
+                    <div class="cart-item">
+                        <span><strong>${productName}</strong> (x${item.quantity})</span>
+                        <span style="font-weight:600;">${itemTotal} тг</span>
+                    </div>`;
+            }
+            if (cartListHtml === "") { cartListHtml = `<p style="color: #999; text-align: center; font-size:14px;">Себет бос...</p>`; }
+            document.getElementById('cart-list').innerHTML = cartListHtml;
+            document.getElementById('final-price').innerText = finalPrice;
+        }
+
+        function sendToWhatsApp() {
+            if (Object.keys(cart).length === 0) { alert("Себет бос!"); return; }
+            let phoneNumber = "77055681262"; 
+            let message = "Саламатсыз ба! Мен мына тауарларға тапсырыс бергім келеді:\n\n";
+            let finalPrice = 0;
+            for (let productName in cart) {
+                let item = cart[productName];
+                let itemTotal = item.price * item.quantity;
+                finalPrice += itemTotal;
+                message += `- ${productName} (x${item.quantity} дана) = ${itemTotal} тг\n`;
+            }
+            message += `\n*Барлығы: ${finalPrice} тг*`;
+            window.open(`https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`, '_blank');
+        }
+
+        displayProducts();
+    </script>
+</body>
+</html>
